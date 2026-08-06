@@ -5,6 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"workbench/server/api"
 	"workbench/server/middleware"
 	"workbench/server/util/response"
 )
@@ -19,11 +20,18 @@ func InitRouter() *gin.Engine {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
 	})
 
-	api := r.Group("/api")
+	apiGroup := r.Group("/api")
 	{
-		api.GET("/version", func(c *gin.Context) {
+		apiGroup.GET("/version", func(c *gin.Context) {
 			response.OK(c, gin.H{"version": Version})
 		})
+
+		apiGroup.GET("/memos", api.MemoList)
+		apiGroup.POST("/memos", api.MemoCreate)
+		apiGroup.GET("/memos/search", api.MemoSearch)
+		apiGroup.GET("/memos/:id", api.MemoGet)
+		apiGroup.PATCH("/memos/:id", api.MemoUpdate)
+		apiGroup.DELETE("/memos/:id", api.MemoDelete)
 	}
 
 	return r
