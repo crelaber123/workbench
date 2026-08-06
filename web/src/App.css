@@ -133,7 +133,9 @@
 
 .actions button,
 .memo-list > button,
-.section-head button {
+.section-head button,
+.tool-panel button,
+.filters button {
   border: 1px solid #c9c2b6;
   background: #fff;
   border-radius: 6px;
@@ -144,4 +146,64 @@
 .actions .danger {
   color: #b42318;
   border-color: #e4b4ae;
+}
+
+.tool-panel,
+.fav-item {
+  background: #fffdf8;
+  border: 1px solid #e2ddd4;
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.tool-panel textarea,
+.tool-panel input,
+.filters input,
+.filters select,
+.fav-item input {
+  border: 1px solid #d7d1c6;
+  border-radius: 6px;
+  padding: 0.45rem 0.55rem;
+  width: 100%;
+}
+
+.tool-panel pre {
+  margin: 0;
+  white-space: pre-wrap;
+  background: #f4f0e8;
+  padding: 0.6rem;
+  border-radius: 6px;
+  min-height: 2rem;
+}
+
+.filters {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.fav-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.fav-meta {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  background: #e8e2d6;
 }

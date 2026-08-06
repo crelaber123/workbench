@@ -16,9 +16,16 @@ export type Memo = {
 
 export type ListResult<T> = { list: T[]; hasMore: boolean }
 
+export type FavoriteBrief = {
+  id: number
+  source: string
+  url: string
+  title: string
+}
+
 export type Dashboard = {
   todos: Memo[]
-  recentFavorites: unknown[]
+  recentFavorites: FavoriteBrief[]
   frequentTools: { tool: string; count: number }[]
 }
 
