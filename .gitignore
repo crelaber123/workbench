@@ -1,0 +1,26 @@
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# Go server
+server/tmp/
+server/config.yaml
+server/workbench-server
+server/static/
+*.exe
+
+# Web
+web/node_modules/
+web/dist/
+web/.env.local
+
+# Logs / local
+*.log
+.workbench/
+
+# Worktrees
+.worktrees/
+worktrees/
