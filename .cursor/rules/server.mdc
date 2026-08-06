@@ -1,0 +1,108 @@
+---
+description: workbench-server Go API：分层、错误码、DAO、热重载、请求绑定
+globs: server/**/*.go
+alwaysApply: false
+---
+
+# Workbench Server（Go API）约定
+
+后端**全部**位于仓库根下 **`server/`**（与 `web/` 同级）。常驻本机进程，默认绑定 `127.0.0.1`，端口见配置（默认 **7520**）。路由前缀 **`/api`**；健康检查 **`/health`**。
+
+## 目录
+
+| 目录 | 职责 |
+|------|------|
+| `server/main.go` | 启动入口 |
+| `server/api/` | HTTP 处理器 |
+| `server/api/request/`、`server/api/bind/` | 入参结构体与统一绑定（可选拆分） |
+| `server/service/` | 业务逻辑 |
+| `server/dao/` | 数据访问（须遵守 Unscoped 等规范） |
+| `server/model/` | 模型（`TableName()` → `wb_*`） |
+| `server/route/` | 路由 |
+| `server/middleware/`、`server/util/`、`server/cache/`、`server/internal/` | 中间件与基础设施 |
+| `server/scripts/` | `dev.sh`、air 配置等 |
+
+**分层**：`api` → `service` → `dao` → `model`。
+
+禁止把 Go 业务代码散落到仓库根的 `cmd/`、`internal/`；模块与依赖均以 `server/` 为根（独立 `go.mod`）。
+
+## 接口数据
+
+JSON **只返回业务字段**；**禁止**下发展示样式（色值、图标映射、主题色等）。展示由 **web** / **shell** 映射；分支用语义化 key。
+
+## 自动重启（必须）
+
+Go 后端**无内置热重载**；开发时应先启动 **air 监听**。
+
+```bash
+cd server && ./scripts/dev.sh
+# 或
+cd server && air
+```
+
+| 情况 | 操作 |
+|------|------|
+| **air / dev.sh 已在跑** | **不要**再 `pkill`+手动 build；改完等 1～2 秒即可 |
+| **未启动监听** | 在 `server/` 编译并启动，或先启 `./scripts/dev.sh` |
+
+会话开始改 `server/**/*.go` 前，若 API 端口无监听进程，助手须**后台启动**开发监听（`block_until_ms: 0`）。
+
+## 代码命名（必须）
+
+与 **`database.mdc`** 一致：**仅 MySQL 表名**使用 `wb_` 前缀；Go 结构体、文件名、常量、前端标识符等**一律不带 `wb`/`Wb`/`wb_`**。Model 用 `TableName()` 指向 `wb_*` 表。
+
+## Handler 错误与 traceId（必须）
+
+调用链上 `err != nil` 且要向客户端返回错误时，**必须先**打错误级接口日志再回包；日志须含 **traceId**（与请求 `X-Request-ID` 同源）。
+
+禁止有 err 时只回包不打含 trace 的日志。
+
+## 错误码（必须）
+
+接口返回的 `code` **必须能唯一标识失败场景**，禁止把不同业务失败都映射为同一个笼统码（尤其禁止滥用 `400` / `500` 兜底一切）。
+
+| 要求 | 说明 |
+|------|------|
+| **专用码优先** | 资源不存在、解析失败、状态不允许等用模块专用常量 |
+| **新增场景必登记** | 在错误码文件增加常量 + 文案映射 |
+| **通用码仅兜底** | `400/401/403/404/500` 只用于真正通用场景 |
+
+## 请求参数绑定（必须）
+
+业务入参**禁止**手写零散 `Query`/`Param` + `strconv`。一律 **`XxxReq` 结构体**绑定。
+
+- 结构体名：`XxxReq`（如 `MemoListReq`、`FavoriteCaptureReq`）
+- 放在 `server/api/request/`；handler 只用统一 `bind.*`
+- JSON Body / Query / URI；失败走参数错误响应
+
+## 列表分页（必须）
+
+列表默认 **id 游标分页**，禁止 `page` / `pageSize` / `total` / `Offset`。
+
+| 项 | 必须 |
+|----|------|
+| Query | `cursor`（`int64`，可选；首页不传或 `0`） |
+| 条数 | 服务端固定（如 `30`）；**不接受**客户端传条数 |
+| 排序 | `ORDER BY id DESC` |
+| 条件 | `cursor > 0` 时 `id < cursor` |
+| 响应 | `{ list, hasMore }` |
+
+今日总览、工具运算等**无分页**接口不在此列。
+
+## 事务
+
+必须使用 GORM `Transaction` 回调，禁止手写 `Begin/Commit/Rollback`。
+
+## DAO 规范（必须）
+
+| 规则 | 说明 |
+|------|------|
+| 查询 | **禁止** `db.Table(...)`，用 `db.Model(&model.Xxx{})` |
+| SQL | **禁止** 拼接 `Exec/Raw` 手写 SQL（迁移脚本除外），用 GORM 链式 API |
+| 批量插入 | 用 `CreateInBatches`，禁止循环单条 `Create` |
+| Unscoped | **必须**显式 `Unscoped()`；`deleted_at` 为 bigint、`0` 未删，避免 GORM 生成 `deleted_at IS NULL` |
+
+## 与薄壳边界
+
+- 收藏 capture、备忘、工具、dashboard **全部在本服务实现**。
+- 壳只调 HTTP（如 `POST /api/favorites/capture`），**禁止**在壳内写 SQL 或平台解析。

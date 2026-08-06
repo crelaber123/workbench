@@ -1,0 +1,102 @@
+---
+description: 数据库表设计、字段命名、类型默认值、枚举 COMMENT（全仓共用）
+alwaysApply: true
+---
+
+# 数据库设计规范（Workbench）
+
+本机 / NAS / 云均为 **MySQL 8**。建表、改表、种子 SQL 均须遵守本规范。
+
+## 表名前缀：`wb_` 仅用于物理表名
+
+| 层级 | 是否带 `wb_` | 示例 |
+|------|--------------|------|
+| **MySQL 业务表名** | **必须** | `wb_memo`、`wb_favorite`、`wb_tag` |
+| Go 结构体 / 文件名 | **禁止** | `model.Memo`、`model.Favorite` |
+| 常量、前端标识、API 字段 | **禁止** | `memo_status`、不用 `wb_` 前缀 |
+
+Go model 通过 `TableName()` 映射物理表名，例如 `func (Memo) TableName() string { return "wb_memo" }`。
+
+## 业务表必备字段
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `id` | bigint | 主键自增 |
+| `created_at` | timestamp | 默认 `CURRENT_TIMESTAMP` |
+| `updated_at` | timestamp | `ON UPDATE CURRENT_TIMESTAMP` |
+| `deleted_at` | bigint | **`NOT NULL DEFAULT 0`**，`COMMENT '删除时间'`；未删除为 `0`，软删时写入**秒级** Unix 时间戳 |
+
+表、**每个字段**均须有 **COMMENT**。本仓为个人工作台，**不需要** `tenant_id`。
+
+`deleted_at` 建表示例：
+
+```sql
+deleted_at bigint NOT NULL DEFAULT 0 COMMENT '删除时间'
+```
+
+## 字段命名
+
+- **简洁扼要**：见名知意，优先短词 + 通用后缀（`_id`、`_at`、`_no`）。
+- **禁止过长**：说明写在 COMMENT，不塞进字段名。
+- **禁止在字段名中重复表名**：表 `wb_memo` 用 `title`、`status`，不用 `memo_title`。
+- **禁止 `_key` 后缀**：枚举/状态用 `status`、`type`、`source` 等（工具标识列可用 `tool` 等短名，避免 `tool_key`）。
+- **外键列名**：`{业务对象}_id`，如 `memo_id`、`tag_id`（bigint）。
+
+## 字段类型与长度
+
+- **按实际语义定长度**，禁止全表统一 `varchar(255)`。
+
+| 场景 | 建议类型 |
+|------|----------|
+| 短码、枚举存库值 | `varchar(32)` 或更短 |
+| 姓名、标题 | `varchar(64)` ~ `varchar(128)` |
+| URL | `varchar(2048)` |
+| 备注 | `varchar(255)` 或 `text` |
+| 长内容 | `text` / `mediumtext` |
+| 开关、小整数状态 | `tinyint` |
+| 主键/外键 | `bigint` |
+| **金额（若有，单位：分）** | **`bigint`，禁止 `decimal`/`float`** |
+
+## 默认值（NOT NULL 约束）
+
+| 类型 | 默认值要求 |
+|------|------------|
+| `text` 及各类 Date/Time | 允许 `DEFAULT NULL` 或不写 DEFAULT |
+| **其他类型**（`varchar`、`tinyint`、`int`、`bigint` 等） | **必须**显式 DEFAULT |
+| `varchar` / `char` | `DEFAULT ''` |
+| 数值 | `DEFAULT 0` |
+| `deleted_at` | **`NOT NULL DEFAULT 0`** |
+
+## COMMENT 写法
+
+### 普通字段
+
+说明业务含义即可，例如：`备忘标题`、`排序，越大越靠前`。
+
+### 枚举字段（必须）
+
+格式：**含义 +「枚举」** +「存库值-展示文案」，逗号分隔：
+
+```
+COMMENT '是否完成，枚举，1-是，0-否'
+COMMENT '来源，枚举，douyin-抖音，wechat-微信，web-网页，unknown-未知'
+```
+
+### 关联字段（外键 id）
+
+```
+COMMENT '备忘ID，关联wb_memo.id'
+COMMENT '标签ID，关联wb_tag.id'
+```
+
+## 迁移与存放
+
+- 变更 SQL：`docs/change/{YYYY-MM-DD}-{slug}/sql/`
+- 正式迁移（落地后）：`server/migrations/*.up.sql`（或 `server/` 内约定目录）
+- **执行前用户确认一次**，由助手执行
+
+## 软删除注意
+
+- 类型 **bigint**（非 `datetime`）；COMMENT 统一 **`删除时间`**；默认 **`0`** 表示未删除。
+- 软删时写入**秒级** Unix 时间戳。
+- DAO 须 `Unscoped()` 并加 `deleted_at = 0`（见 `server.mdc`）。

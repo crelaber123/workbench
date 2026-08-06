@@ -1,0 +1,39 @@
+---
+description: 薄桌面壳：托盘、快捷键、拉起 API、禁止业务逻辑
+globs: apps/shell/**/*
+alwaysApply: false
+---
+
+# Workbench 薄桌面壳规范
+
+壳**不承载业务逻辑**。职责仅限：窗口、托盘、全局快捷键、剪贴板读取、探测/拉起 API、打开 WebView。
+
+技术选型：Wails / Tauri / 其它 WebView 壳均可；业务一律 HTTP 调 `workbench-server`。
+
+## 必须做
+
+| 项 | 说明 |
+|----|------|
+| 健康检查 | 启动时 `GET /health`；失败则尝试拉起 `workbench-server` 或明确提示 |
+| 单实例 | 避免多壳抢全局快捷键 |
+| 托盘 | 打开工作台、保存剪贴板为收藏、退出（是否同退 API 可配置） |
+| 快捷键 | 显示/隐藏主窗口；剪贴板 → `POST /api/favorites/capture` |
+| 加载 UI | WebView 指向配置的 API 地址（默认 `http://127.0.0.1:7520`） |
+
+## 禁止
+
+- 在壳内写 SQL、GORM、直接连 MySQL
+- 在壳内实现抖音/微信/网页 **URL 解析与元数据抓取**（属 server）
+- 在壳内实现备忘/工具业务运算
+- 把密钥写进壳仓库明文且无本地配置覆盖
+
+## 与 server 的契约
+
+- Capture：`POST /api/favorites/capture`，body `{ "raw": "<clipboard text>" }`
+- 成功/失败用系统通知或托盘反馈；网络错误须可感知
+- 配置（端口、快捷键、token）与 server 共用 `~/.workbench/config.yaml` 或壳侧只读同结构配置
+
+## 打包
+
+- 分发物可含：`workbench-server` 二进制 + 壳应用；或安装脚本同时注册登录项
+- 上线/打包流程见 **`deploy-go-live.mdc`**

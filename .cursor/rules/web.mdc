@@ -1,0 +1,58 @@
+---
+description: Workbench React Web：目录、对接 API、列表游标、空错态
+globs: web/**/*
+alwaysApply: false
+---
+
+# Workbench Web（React）前端规范
+
+技术栈：**React + TypeScript + Vite**。由 `workbench-server` 同域托管，或开发期 Vite 代理到 `127.0.0.1:7520`。
+
+## 目录（建议）
+
+| 目录 | 职责 |
+|------|------|
+| `web/src/pages/` | 今日 / 备忘 / 收藏 / 工具 / 设置 |
+| `web/src/components/` | 复用组件 |
+| `web/src/api/` | 请求封装，对接 `/api` |
+| `web/src/styles/` 或 CSS modules | 样式 |
+
+## 路由与信息架构
+
+| 路由 | 名称 |
+|------|------|
+| `/` | 今日总览 |
+| `/memos` | 备忘 |
+| `/favorites` | 收藏 |
+| `/tools` | 工具 |
+| `/settings` | 设置 |
+
+## API
+
+- 只对接本机 **`workbench-server`**（`/api`），禁止用 mock 顶替真实接口交付。
+- 响应只含业务字段；展示样式、来源标签文案、工具图标等在前端映射。
+
+## 列表游标分页（必须）
+
+与 **`server.mdc`** 一致：入参 `cursor`、响应 `{ list, hasMore }`、条数服务端固定。
+
+| 项 | 必须 |
+|----|------|
+| 请求 | 有下一页时带末条 `id` 作 `cursor`；首页不传 |
+| 状态 | `list` + `hasMore` + loading；禁止 `page` / `pageSize` / `total` |
+| 刷新 | 清空 `list`，不传 `cursor` |
+| 加载更多 | `concat` 后更新 `hasMore` |
+
+今日总览区块若只展示 Top N：仍可调列表或 dashboard 聚合接口，前端按需截取。
+
+## UI / 体验
+
+- 请求中、空状态、错误态完整，禁止白屏无反馈。
+- 桌面 WebView 场景：优先键盘与点击效率；避免移动端专用手势依赖。
+- 视觉遵循项目既有设计；无设计稿时保持简洁清晰，勿堆仪表盘卡片墙。
+
+## 禁止
+
+- 在前端写死业务密钥或 MySQL DSN
+- 用 `page` / `pageSize` / `total` 做列表分页
+- 交付时残留无法工作的 mock 主路径

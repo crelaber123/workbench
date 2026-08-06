@@ -1,0 +1,55 @@
+---
+description: 工作区总则：目录、完整交付、docs/change
+alwaysApply: true
+---
+
+# 个人工作台（Workbench）工作区总则
+
+当前仓库为 **workbench**（个人工作台），架构为 **常驻 Go API + 薄桌面壳 + React Web**。
+
+子项目：
+
+- `server/` — Go API 全部代码（`workbench-server`，与 `web/` 同级）
+- `web/` — React + TypeScript + Vite 前端（可由 API 同域托管）
+- `apps/shell/` — 薄桌面壳（托盘、全局快捷键、WebView）
+- `deployments/` — Docker Compose（本机 MySQL）等
+
+## 完整交付、不留尾巴
+
+- **一次做全**：功能完整可运行。
+- **能自动的都做完**：编译、重启 API、对接、空状态与错误处理由助手完成。
+- **Go API**：改 `server/` 后按 **`server.mdc`**（优先 `server/scripts/dev.sh` / air 热重载，勿重复手动重启）。
+- **数据库需执行时**：只确认一次；用户「确认」后由助手执行 SQL；未确认前不执行。
+- **功能上线/打包分发**：用户说「上线/发布/部署/打包」时，须按 **`deploy-go-live.mdc`** 先列清单，用户确认后方可执行。
+
+## 回复习惯
+
+任务完成后简短提示「任务已完成」。
+
+## 仓库布局（概览）
+
+```
+workbench/
+├── server/              # Go API 全部 → server.mdc
+├── web/                 # React 前端 → web.mdc
+├── apps/shell/          # 薄桌面壳 → shell.mdc
+├── deployments/         # docker-compose 等
+├── scripts/             # 仓库级辅助（可选；API 开发脚本在 server/scripts）
+└── docs/change/         # 按次变更文档
+```
+
+各端细则见对应规则。
+
+## 变更文档目录（docs/change）
+
+新功能/改动/头脑风暴的设计、计划、SQL → `docs/change/{YYYY-MM-DD}-{slug}/`，同一需求不重复建目录。
+
+建议：`design.md`、`plan.md`、`sql/`、可选 `README.md`。长期文档留 `docs/` 根；见 `docs/change/README.md`。
+
+## 其他规则
+
+| 类型 | 文件 |
+|------|------|
+| 流程 | `workflow-brainstorming.mdc`、`deploy-go-live.mdc` |
+| 共用 | `database.mdc` |
+| 各端 | `server.mdc`、`web.mdc`、`shell.mdc` |
