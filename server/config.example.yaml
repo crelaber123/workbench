@@ -1,0 +1,13 @@
+server:
+  host: 127.0.0.1
+  port: 7520
+mysql:
+  dsn: "workbench:workbench@tcp(127.0.0.1:3306)/workbench?parseTime=true&charset=utf8mb4&loc=Local"
+capture:
+  timeout_sec: 8
+  user_agent: "Workbench/1.0"
+auth:
+  token: ""
+shell:
+  hotkey_toggle: "Cmd+Shift+W"
+  hotkey_capture: "Cmd+Shift+S"

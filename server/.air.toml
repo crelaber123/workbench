@@ -1,0 +1,16 @@
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  bin = "./tmp/workbench-server"
+  cmd = "go build -o ./tmp/workbench-server ."
+  delay = 1000
+  exclude_dir = ["tmp", "static", "vendor"]
+  exclude_regex = ["_test.go"]
+  include_ext = ["go", "yaml"]
+
+[log]
+  time = true
+
+[misc]
+  clean_on_exit = true
