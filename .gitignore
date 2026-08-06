@@ -20,6 +20,7 @@ web/.env.local
 # Logs / local
 *.log
 .workbench/
+.data/
 
 # Worktrees
 .worktrees/
