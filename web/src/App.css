@@ -1,0 +1,147 @@
+.app-shell {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  min-height: 100vh;
+}
+
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.25rem 1rem;
+  background: #1f2421;
+  color: #f5f5f0;
+}
+
+.side-nav .brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 1rem;
+  font-size: 1.15rem;
+}
+
+.side-nav a {
+  color: #d7ddd8;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+}
+
+.side-nav a.active,
+.side-nav a:hover {
+  background: #2d3430;
+  color: #fff;
+}
+
+.main {
+  padding: 1.5rem 1.75rem;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.page-head h1,
+.section-head h1,
+.section-head h2 {
+  margin: 0;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.plain-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.plain-list li {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #e2ddd4;
+}
+
+.memos-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 1.25rem;
+  min-height: calc(100vh - 3rem);
+}
+
+.memo-list,
+.memo-editor {
+  background: #fffdf8;
+  border: 1px solid #e2ddd4;
+  border-radius: 10px;
+  padding: 1rem;
+}
+
+.list-item {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 0.45rem 0.35rem;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.list-item.active,
+.list-item:hover {
+  background: #efeae1;
+}
+
+.memo-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.title-input {
+  font-size: 1.2rem;
+  font-weight: 600;
+  border: 1px solid #d7d1c6;
+  border-radius: 6px;
+  padding: 0.45rem 0.55rem;
+}
+
+.memo-editor textarea,
+.memo-editor input:not(.title-input) {
+  border: 1px solid #d7d1c6;
+  border-radius: 6px;
+  padding: 0.45rem 0.55rem;
+  width: 100%;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-right: 1rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.actions button,
+.memo-list > button,
+.section-head button {
+  border: 1px solid #c9c2b6;
+  background: #fff;
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+}
+
+.actions .danger {
+  color: #b42318;
+  border-color: #e4b4ae;
+}

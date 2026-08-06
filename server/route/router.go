@@ -25,6 +25,7 @@ func InitRouter() *gin.Engine {
 		apiGroup.GET("/version", func(c *gin.Context) {
 			response.OK(c, gin.H{"version": Version})
 		})
+		apiGroup.GET("/dashboard", api.Dashboard)
 
 		apiGroup.GET("/memos", api.MemoList)
 		apiGroup.POST("/memos", api.MemoCreate)

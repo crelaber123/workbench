@@ -1,0 +1,18 @@
+package api
+
+import (
+	"github.com/gin-gonic/gin"
+
+	"workbench/server/service"
+	"workbench/server/util/errors"
+	"workbench/server/util/response"
+)
+
+func Dashboard(c *gin.Context) {
+	data, code, err := service.GetDashboard()
+	if err != nil {
+		response.HandlerChainError(c, err, code, errors.Message(code))
+		return
+	}
+	response.OK(c, data)
+}
