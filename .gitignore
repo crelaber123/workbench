@@ -5,12 +5,10 @@
 *.swp
 *~
 
-# Go server
-server/tmp/
-server/config.yaml
-server/workbench-server
-server/static/
-*.exe
+# Thin shell
+apps/shell/workbench-shell
+apps/shell/workbench-shell.exe
+
 
 # Web
 web/node_modules/
