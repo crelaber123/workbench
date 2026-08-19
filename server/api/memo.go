@@ -5,6 +5,7 @@ import (
 
 	"workbench/server/api/bind"
 	"workbench/server/api/request"
+	"workbench/server/middleware"
 	"workbench/server/service"
 	"workbench/server/util/errors"
 	"workbench/server/util/response"
@@ -15,7 +16,7 @@ func MemoList(c *gin.Context) {
 	if !bind.Query(c, &req) {
 		return
 	}
-	data, code, err := service.ListMemos(req.Cursor)
+	data, code, err := service.ListMemos(middleware.CurrentUserID(c), req.Cursor, req.FolderID)
 	if err != nil {
 		response.HandlerChainError(c, err, code, errors.Message(code))
 		return
@@ -28,7 +29,7 @@ func MemoSearch(c *gin.Context) {
 	if !bind.Query(c, &req) {
 		return
 	}
-	data, code, err := service.SearchMemos(req.Q, req.Cursor)
+	data, code, err := service.SearchMemos(middleware.CurrentUserID(c), req.Q, req.Cursor)
 	if err != nil {
 		response.HandlerChainError(c, err, code, errors.Message(code))
 		return
@@ -37,15 +38,11 @@ func MemoSearch(c *gin.Context) {
 }
 
 func MemoGet(c *gin.Context) {
-	var uri request.IDUriReq
-	if !bind.URI(c, &uri) || !uri.Valid() {
-		if c.Writer.Written() {
-			return
-		}
-		response.Error(c, errors.CodeBadRequest, errors.Message(errors.CodeBadRequest))
+	id, ok := bind.URIID(c)
+	if !ok {
 		return
 	}
-	data, code, err := service.GetMemo(uri.ID)
+	data, code, err := service.GetMemo(middleware.CurrentUserID(c), id)
 	if err != nil {
 		response.HandlerChainError(c, err, code, errors.Message(code))
 		return
@@ -58,7 +55,14 @@ func MemoCreate(c *gin.Context) {
 	if !bind.JSON(c, &req) {
 		return
 	}
-	data, code, err := service.CreateMemo(req.Title, req.Body, req.IsTodo, req.IsDone, req.IsPinned, req.TagNames)
+	folderID := int64(0)
+	if req.FolderID != nil {
+		folderID = *req.FolderID
+	}
+	data, code, err := service.CreateMemo(
+		middleware.CurrentUserID(c),
+		req.Title, req.Body, req.IsTodo, req.IsDone, req.IsPinned, folderID, req.TagNames,
+	)
 	if err != nil {
 		response.HandlerChainError(c, err, code, errors.Message(code))
 		return
@@ -67,11 +71,8 @@ func MemoCreate(c *gin.Context) {
 }
 
 func MemoUpdate(c *gin.Context) {
-	var uri request.IDUriReq
-	if !bind.URI(c, &uri) || !uri.Valid() {
-		if !c.Writer.Written() {
-			response.Error(c, errors.CodeBadRequest, errors.Message(errors.CodeBadRequest))
-		}
+	id, ok := bind.URIID(c)
+	if !ok {
 		return
 	}
 	var req request.MemoUpdateReq
@@ -79,7 +80,9 @@ func MemoUpdate(c *gin.Context) {
 		return
 	}
 	tagsSet := req.TagNames != nil
-	data, code, err := service.UpdateMemo(uri.ID, req.Title, req.Body, req.IsTodo, req.IsDone, req.IsPinned, req.TagNames, tagsSet)
+	data, code, err := service.UpdateMemo(
+		middleware.CurrentUserID(c), id, req.Title, req.Body, req.IsTodo, req.IsDone, req.IsPinned, req.FolderID, req.TagNames, tagsSet,
+	)
 	if err != nil {
 		response.HandlerChainError(c, err, code, errors.Message(code))
 		return
@@ -88,14 +91,63 @@ func MemoUpdate(c *gin.Context) {
 }
 
 func MemoDelete(c *gin.Context) {
-	var uri request.IDUriReq
-	if !bind.URI(c, &uri) || !uri.Valid() {
-		if !c.Writer.Written() {
-			response.Error(c, errors.CodeBadRequest, errors.Message(errors.CodeBadRequest))
-		}
+	id, ok := bind.URIID(c)
+	if !ok {
 		return
 	}
-	code, err := service.DeleteMemo(uri.ID)
+	code, err := service.DeleteMemo(middleware.CurrentUserID(c), id)
+	if err != nil {
+		response.HandlerChainError(c, err, code, errors.Message(code))
+		return
+	}
+	response.OK(c, gin.H{"ok": true})
+}
+
+func MemoFolderList(c *gin.Context) {
+	data, code, err := service.ListMemoFolders(middleware.CurrentUserID(c))
+	if err != nil {
+		response.HandlerChainError(c, err, code, errors.Message(code))
+		return
+	}
+	response.OK(c, gin.H{"list": data})
+}
+
+func MemoFolderCreate(c *gin.Context) {
+	var req request.MemoFolderCreateReq
+	if !bind.JSON(c, &req) {
+		return
+	}
+	data, code, err := service.CreateMemoFolder(middleware.CurrentUserID(c), req.Name, req.ParentID, req.Sort)
+	if err != nil {
+		response.HandlerChainError(c, err, code, errors.Message(code))
+		return
+	}
+	response.OK(c, data)
+}
+
+func MemoFolderUpdate(c *gin.Context) {
+	id, ok := bind.URIID(c)
+	if !ok {
+		return
+	}
+	var req request.MemoFolderUpdateReq
+	if !bind.JSON(c, &req) {
+		return
+	}
+	data, code, err := service.UpdateMemoFolder(middleware.CurrentUserID(c), id, req.Name, req.ParentID, req.Sort)
+	if err != nil {
+		response.HandlerChainError(c, err, code, errors.Message(code))
+		return
+	}
+	response.OK(c, data)
+}
+
+func MemoFolderDelete(c *gin.Context) {
+	id, ok := bind.URIID(c)
+	if !ok {
+		return
+	}
+	code, err := service.DeleteMemoFolder(middleware.CurrentUserID(c), id)
 	if err != nil {
 		response.HandlerChainError(c, err, code, errors.Message(code))
 		return

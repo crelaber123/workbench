@@ -8,12 +8,15 @@
 # Thin shell
 apps/shell/workbench-shell
 apps/shell/workbench-shell.exe
-
+apps/shell/assets/icon.iconset/
 
 # Web
 web/node_modules/
 web/dist/
 web/.env.local
+
+# Release artifacts
+dist/
 
 # Logs / local
 *.log

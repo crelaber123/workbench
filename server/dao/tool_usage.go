@@ -7,8 +7,12 @@ import (
 	"workbench/server/model"
 )
 
-func RecordToolUsage(tool string) error {
-	return database.DB().Create(&model.ToolUsage{Tool: tool, UsedAt: time.Now()}).Error
+func RecordToolUsage(userID int64, tool string) error {
+	db := database.DB()
+	if db == nil {
+		return nil
+	}
+	return db.Create(&model.ToolUsage{UserID: userID, Tool: tool, UsedAt: time.Now()}).Error
 }
 
 type ToolCount struct {
@@ -16,11 +20,11 @@ type ToolCount struct {
 	Count int64  `json:"count"`
 }
 
-func FrequentTools(since time.Time, limit int) ([]ToolCount, error) {
+func FrequentTools(userID int64, since time.Time, limit int) ([]ToolCount, error) {
 	var rows []ToolCount
 	err := database.DB().Model(&model.ToolUsage{}).
 		Select("tool, COUNT(*) AS count").
-		Where("used_at >= ?", since).
+		Where("user_id = ? AND used_at >= ?", userID, since).
 		Group("tool").
 		Order("count DESC").
 		Limit(limit).

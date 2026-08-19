@@ -5,6 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"workbench/server/util/bindmsg"
 	"workbench/server/util/errors"
 	"workbench/server/util/logger"
 )
@@ -49,5 +50,5 @@ func HandlerChainError(c *gin.Context, err error, code int, msg string) {
 
 func BindParamError(c *gin.Context, err error) {
 	LogError(c, err, "bind param failed")
-	Error(c, errors.CodeBadRequest, errors.Message(errors.CodeBadRequest))
+	Error(c, errors.CodeBadRequest, bindmsg.Format(err))
 }

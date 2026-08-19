@@ -1,0 +1,21 @@
+# Workbench 生产配置模板 — 安装时写入配置目录 config.yaml
+# 密钥优先由环境变量 / workbench.env 覆盖
+
+server:
+  host: 127.0.0.1
+  port: 7520
+
+mysql:
+  dsn: "workbench:CHANGE_ME@tcp(127.0.0.1:3306)/workbench?parseTime=true&charset=utf8mb4&loc=Local"
+
+capture:
+  timeout_sec: 12
+  user_agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+
+auth:
+  token: "CHANGE_ME"
+  jwt_secret: "CHANGE_ME"
+
+shell:
+  hotkey_toggle: "Cmd+Shift+W"
+  hotkey_capture: "Cmd+Shift+S"

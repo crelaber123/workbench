@@ -12,7 +12,7 @@ alwaysApply: false
 
 | 目录 | 职责 |
 |------|------|
-| `web/src/pages/` | 今日 / 备忘 / 收藏 / 工具 / 设置 |
+| `web/src/pages/` | 今日 / 备忘与灵感 / 收藏 / 工具 / 设置 |
 | `web/src/components/` | 复用组件 |
 | `web/src/api/` | 请求封装，对接 `/api` |
 | `web/src/styles/` 或 CSS modules | 样式 |
@@ -22,7 +22,7 @@ alwaysApply: false
 | 路由 | 名称 |
 |------|------|
 | `/` | 今日总览 |
-| `/memos` | 备忘 |
+| `/memos` | 备忘与灵感 |
 | `/favorites` | 收藏 |
 | `/tools` | 工具 |
 | `/settings` | 设置 |
@@ -51,8 +51,23 @@ alwaysApply: false
 - 桌面 WebView 场景：优先键盘与点击效率；避免移动端专用手势依赖。
 - 视觉遵循项目既有设计；无设计稿时保持简洁清晰，勿堆仪表盘卡片墙。
 
+## 主题色（必须）
+
+所有页面、组件、抽屉/弹层、图表与内联样式**必须跟随当前主题**（`html[data-theme]` + `web/src/index.css` / `web/src/lib/themes.ts`）。
+
+| 要求 | 说明 |
+|------|------|
+| 颜色来源 | 只用 CSS 变量：`--accent` / `--accent-deep` / `--accent-soft` / `--ink` / `--ink-soft` / `--bg0` / `--panel` / `--panel-solid` / `--line` / `--line-strong` / `--ok` / `--danger` / `--scrim` 等 |
+| 禁止 | 写死默认蓝（如 `#0d8cff`、`rgba(13,140,255,…)`）或其它主题无关色值充当主色/悬停/描边 |
+| 弹层 | 抽屉、确认框、上下文菜单挂到 `document.body` 时仍须用上述变量；遮罩用 `--scrim` |
+| 图表/Canvas | 从 `getComputedStyle(document.documentElement)` 读取变量，并监听 `workbench:theme` 更新 |
+| 例外 | 语义色可用 `--ok` / `--danger`；插画/装饰性渐变若与品牌无关可保留，但交互控件不可 |
+
+切换主题后，当前页无需刷新即应看起来一致（含已打开的抽屉）。
+
 ## 禁止
 
 - 在前端写死业务密钥或 MySQL DSN
 - 用 `page` / `pageSize` / `total` 做列表分页
 - 交付时残留无法工作的 mock 主路径
+- 用硬编码色值替代主题变量实现页面主色 / 交互态

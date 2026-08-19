@@ -1,0 +1,35 @@
+[Unit]
+Description=Workbench — personal workbench API + Web UI
+Documentation=https://github.com/local/workbench
+After=network-online.target mysql.service mysqld.service mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=workbench
+Group=workbench
+WorkingDirectory=/opt/workbench
+
+EnvironmentFile=-/etc/workbench/workbench.env
+
+ExecStart=/opt/workbench/bin/workbench-server
+ExecReload=/bin/kill -HUP $MAINPID
+
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/workbench /opt/workbench /etc/workbench
+PrivateTmp=true
+
+LimitNOFILE=65535
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=workbench
+
+[Install]
+WantedBy=multi-user.target

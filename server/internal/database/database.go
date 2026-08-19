@@ -39,6 +39,11 @@ func DB() *gorm.DB {
 	return db
 }
 
+// Ready reports whether Init succeeded and a connection is available.
+func Ready() bool {
+	return db != nil
+}
+
 func maskDSN(dsn string) string {
 	at := strings.Index(dsn, "@")
 	if at < 0 {

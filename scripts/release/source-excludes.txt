@@ -1,0 +1,25 @@
+# rsync exclude patterns for source release packaging
+.cursor/
+.codegraph/
+.idea/
+.git/
+.gitignore
+dist/
+.data/
+*.log
+*.pid
+.env
+.env.local
+web/node_modules/
+web/node_modules/.vite/
+web/dist/
+server/tmp/
+server/static/
+server/config.yaml
+apps/shell/workbench-shell
+.DS_Store
+*.swp
+*.swo
+*~
+.harness/
+docs/screenshots/

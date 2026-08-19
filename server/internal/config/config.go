@@ -31,7 +31,8 @@ type CaptureConfig struct {
 }
 
 type AuthConfig struct {
-	Token string `yaml:"token"`
+	Token     string `yaml:"token"`
+	JWTSecret string `yaml:"jwt_secret"`
 }
 
 type ShellConfig struct {
@@ -103,7 +104,7 @@ func defaultConfig() *Config {
 	return &Config{
 		Server:  ServerConfig{Host: "127.0.0.1", Port: 7520},
 		MySQL:   MySQLConfig{DSN: "workbench:workbench@tcp(127.0.0.1:3306)/workbench?parseTime=true&charset=utf8mb4&loc=Local"},
-		Capture: CaptureConfig{TimeoutSec: 8, UserAgent: "Workbench/1.0"},
+		Capture: CaptureConfig{TimeoutSec: 12, UserAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"},
 		Shell: ShellConfig{
 			HotkeyToggle:  "Cmd+Shift+W",
 			HotkeyCapture: "Cmd+Shift+S",
@@ -117,5 +118,8 @@ func applyEnv(cfg *Config) {
 	}
 	if token := os.Getenv("WORKBENCH_TOKEN"); token != "" {
 		cfg.Auth.Token = token
+	}
+	if secret := os.Getenv("WORKBENCH_JWT_SECRET"); secret != "" {
+		cfg.Auth.JWTSecret = secret
 	}
 }

@@ -4,10 +4,13 @@ server:
 mysql:
   dsn: "workbench:workbench@tcp(127.0.0.1:3306)/workbench?parseTime=true&charset=utf8mb4&loc=Local"
 capture:
-  timeout_sec: 8
-  user_agent: "Workbench/1.0"
+  timeout_sec: 12
+  user_agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
 auth:
+  # 壳端剪贴板收藏：请求头 X-Workbench-Token；也可用环境变量 WORKBENCH_TOKEN
   token: ""
+  # JWT 签名密钥；也可用 WORKBENCH_JWT_SECRET
+  jwt_secret: ""
 shell:
   hotkey_toggle: "Cmd+Shift+W"
   hotkey_capture: "Cmd+Shift+S"
